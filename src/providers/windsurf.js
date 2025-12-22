@@ -1,6 +1,7 @@
 // src/providers/windsurf.js
 import path from "node:path";
 import fs from "node:fs/promises";
+import matter from "gray-matter";
 import { clearDir, ensureDir } from "../utils.js";
 
 /**
@@ -40,9 +41,28 @@ export class WindsurfProvider {
    * @param {import("../types.js").RuleFileInput} file - Input file data (only uses filename and content)
    * @returns {Promise<void>}
    */
-  async handle({ filename, content }) {
+  async handle({ filename, frontMatter, content }) {
     const outFile = path.join(this.#outDir, filename);
-    await fs.writeFile(outFile, content.trimStart() + "\n", "utf8");
+
+    const yaml = { ...frontMatter, ...(frontMatter.windsurf ?? {}) };
+    const retrievalStrategy = yaml["retrieval-strategy"] ?? (yaml.alwaysApply ? "always" : undefined);
+    let trigger = yaml.trigger;
+    if (trigger === undefined) {
+      if (retrievalStrategy === "always") {
+        trigger = "always_on";
+      } else if (retrievalStrategy !== undefined) {
+        trigger = retrievalStrategy;
+      }
+    }
+
+    const trimmedContent = content.trimStart() + "\n";
+
+    if (trigger === undefined) {
+      await fs.writeFile(outFile, trimmedContent, "utf8");
+      return;
+    }
+
+    await fs.writeFile(outFile, matter.stringify(trimmedContent, { trigger }), "utf8");
   }
 
   /**
