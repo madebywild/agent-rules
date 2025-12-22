@@ -46,13 +46,14 @@ export class WindsurfProvider {
 
     const yaml = { ...frontMatter, ...(frontMatter.windsurf ?? {}) };
     const retrievalStrategy = yaml["retrieval-strategy"] ?? (yaml.alwaysApply ? "always" : undefined);
-    const trigger =
-      yaml.trigger ??
-      (retrievalStrategy === undefined
-        ? undefined
-        : retrievalStrategy === "always"
-          ? "always_on"
-          : retrievalStrategy);
+    let trigger = yaml.trigger;
+    if (trigger === undefined) {
+      if (retrievalStrategy === "always") {
+        trigger = "always_on";
+      } else if (retrievalStrategy !== undefined) {
+        trigger = retrievalStrategy;
+      }
+    }
 
     const trimmedContent = content.trimStart() + "\n";
 
