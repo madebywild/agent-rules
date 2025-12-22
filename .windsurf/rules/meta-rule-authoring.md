@@ -1,3 +1,6 @@
+---
+trigger: always_on
+---
 # Meta-Rule: Authoring & Storing Agent Rules
 
 ## 1 · Where to Place New Rules

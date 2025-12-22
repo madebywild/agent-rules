@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
+import matter from "gray-matter";
 import { makeTestDir } from "./helpers/fs.js";
 import { WindsurfProvider } from "../src/providers/windsurf.js";
 
@@ -21,10 +22,10 @@ test("WindsurfProvider generates .windsurf/rules with markdown files", async t =
   await provider.finish();
 
   const outFile = path.join(tmp, ".windsurf/rules/test.md");
-  const content = await fs.readFile(outFile, "utf8");
+  const parsed = matter(await fs.readFile(outFile, "utf8"));
 
-  assert.ok(content.includes("Test content"));
-  assert.equal(content.trim(), "Test content");
+  assert.equal(parsed.data.trigger, "always_on");
+  assert.equal(parsed.content.trim(), "Test content");
 });
 
 test("WindsurfProvider trims leading whitespace", async t => {
@@ -40,9 +41,10 @@ test("WindsurfProvider trims leading whitespace", async t => {
   await provider.finish();
 
   const outFile = path.join(tmp, ".windsurf/rules/test.md");
-  const content = await fs.readFile(outFile, "utf8");
+  const parsed = matter(await fs.readFile(outFile, "utf8"));
 
-  assert.equal(content.trim(), "Test content with leading whitespace");
+  assert.equal(parsed.data.trigger, undefined);
+  assert.equal(parsed.content.trim(), "Test content with leading whitespace");
 });
 
 test("WindsurfProvider clears output directory on init", async t => {
@@ -91,4 +93,27 @@ test("WindsurfProvider processes multiple files", async t => {
   
   assert.equal(content1.trim(), "First rule");
   assert.equal(content2.trim(), "Second rule");
+});
+
+test("WindsurfProvider maps retrieval-strategy: always to trigger always_on", async t => {
+  const tmp = await makeTestDir(t, "windsurf-trigger");
+  const provider = new WindsurfProvider(tmp);
+
+  await provider.init();
+  await provider.handle({
+    filename: "test.md",
+    frontMatter: {
+      description: "Test rule",
+      alwaysApply: false,
+      windsurf: { "retrieval-strategy": "always" },
+    },
+    content: "Test content",
+  });
+  await provider.finish();
+
+  const outFile = path.join(tmp, ".windsurf/rules/test.md");
+  const parsed = matter(await fs.readFile(outFile, "utf8"));
+
+  assert.equal(parsed.data.trigger, "always_on");
+  assert.equal(parsed.content.trim(), "Test content");
 });

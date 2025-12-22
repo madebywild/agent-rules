@@ -1,3 +1,6 @@
+---
+trigger: always_on
+---
 # Prototype Structure
 
 ## Organization Guidelines

@@ -1,7 +1,5 @@
 # Copilot Repository Instructions
 
-
-
 ## Meta-rule that instructs every LLM-powered agent how to write, store,
 and compile new “source-of-truth” rules.  
 - All new rules **must** live in `./agent-rules/` as Markdown files  

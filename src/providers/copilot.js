@@ -51,7 +51,8 @@ export class CopilotProvider {
   async handle({ frontMatter, content }) {
     const yaml = { ...frontMatter, ...(frontMatter.copilot ?? {}) };
     const sectionTitle = yaml.title ?? yaml.description ?? "Untitled";
-    this.#buffer += `\n\n## ${sectionTitle}\n\n${content.trim()}\n`;
+    const prefix = this.#buffer ? "\n\n" : "";
+    this.#buffer += `${prefix}## ${sectionTitle}\n\n${content.trim()}\n`;
   }
 
   /**
