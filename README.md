@@ -264,3 +264,15 @@ replit.md             # Replit format
 - Wild assumes no liability for any damages or issues arising from the use of this software
 
 Please use responsibly and ensure all generated content complies with applicable laws, regulations, and your organization's policies.
+
+## Project and release profile
+
+Convert one set of agent rules into many providers' compliant versions. GitHub default branch `main`.
+
+### Verification
+
+- Repository root uses [package-lock.json](package-lock.json). Existing setup and checks include `npm ci`, `npm run test`.
+
+### Release targets
+
+Staging and production URLs, deployment triggers, release smoke checks and recovery procedures remain unverified.
